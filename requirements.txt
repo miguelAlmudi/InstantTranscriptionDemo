@@ -1,0 +1,6 @@
+faster-whisper>=1.2.0,<2
+pyannote.audio>=4.0.0,<5
+SoundCard>=0.4.4,<0.5
+numpy>=2.0,<3
+scipy>=1.13,<2
+huggingface_hub>=0.34,<2
