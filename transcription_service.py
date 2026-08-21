@@ -72,8 +72,11 @@ def _emit(callback: LogCallback | None, message: str) -> None:
 
 
 def _check_runtime() -> None:
-    if sys.version_info < (3, 10):
-        raise RuntimeError("Este programa requer Python 3.10 ou mais novo.")
+    if sys.version_info[:2] != (3, 11):
+        raise RuntimeError(
+            "Este programa requer Python 3.11. "
+            "A captura WASAPI/SoundCard nao e compativel com Python 3.13."
+        )
 
 
 def _configure_environment(cfg) -> None:

@@ -9,6 +9,7 @@ import shutil
 import sys
 import threading
 import time
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -31,6 +32,13 @@ BASE_DIR = (
 CONFIG_PATH = BASE_DIR / "config.ini"
 OUT_DIR = BASE_DIR / "transcricoes"
 WHISPER_RATE = 16000
+
+# O backend WASAPI do SoundCard pode corromper o heap do processo quando dois
+# IAudioClient sao inicializados ao mesmo tempo em threads diferentes. Nesse
+# caso o Windows encerra o Python (0xc0000374), sem permitir que a UI mostre uma
+# excecao. A captura continua paralela; apenas a abertura dos dispositivos e
+# serializada.
+_AUDIO_DEVICE_INIT_LOCK = threading.Lock()
 
 
 @dataclass
@@ -314,7 +322,11 @@ class CaptureThread(threading.Thread):
         chunk_start: float | None = None
 
         try:
-            with self.device.recorder(samplerate=self.capture_rate, blocksize=8192) as recorder:
+            with ExitStack() as recorder_stack:
+                with _AUDIO_DEVICE_INIT_LOCK:
+                    recorder = recorder_stack.enter_context(
+                        self.device.recorder(samplerate=self.capture_rate, blocksize=8192)
+                    )
                 while not self.stop_event.is_set():
                     block_offset = time.monotonic() - self.start_monotonic
                     data = recorder.record(numframes=read_frames)

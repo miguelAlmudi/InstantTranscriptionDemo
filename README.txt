@@ -3,7 +3,8 @@ TRANSCRICAO INSTANTANEA + DIARIZACAO (WINDOWS)
 
 INTERFACE UNIFICADA
 ------------------
-Execute iniciar.bat para abrir o programa visual. Pela mesma janela voce pode:
+Execute iniciar.bat para abrir o programa visual. O instalador usa Python 3.11
+64-bit, necessario para a captura WASAPI deste programa. Pela mesma janela voce pode:
 
   - iniciar e parar a transcricao ao vivo;
   - selecionar e processar um arquivo de audio/video;

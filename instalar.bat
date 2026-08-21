@@ -21,8 +21,11 @@ echo.
 
 set "PYEXE="
 for /f "delims=" %%I in ('py -3.11 -c "import sys; print(sys.executable)" 2^>nul') do set "PYEXE=%%I"
+if not defined PYEXE if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" (
+    set "PYEXE=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
+)
 if not defined PYEXE (
-    for /f "delims=" %%I in ('python -c "import sys; print(sys.executable)" 2^>nul') do set "PYEXE=%%I"
+    for /f "delims=" %%I in ('python -c "import sys; assert sys.version_info[:2] == (3, 11); print(sys.executable)" 2^>nul') do set "PYEXE=%%I"
 )
 
 if not defined PYEXE (
@@ -33,9 +36,10 @@ if not defined PYEXE (
     exit /b 1
 )
 
-"%PYEXE%" -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)"
+"%PYEXE%" -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3,11) else 1)"
 if errorlevel 1 (
-    echo ERRO: e necessario Python 3.10 ou mais novo. Recomendo Python 3.11 64-bit.
+    echo ERRO: e necessario Python 3.11 64-bit.
+    echo Python 3.13 nao e compativel com a captura WASAPI usada pelo programa.
     pause
     exit /b 1
 )
